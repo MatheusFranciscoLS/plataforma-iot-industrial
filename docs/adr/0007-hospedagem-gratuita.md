@@ -21,7 +21,7 @@
 - **Pool de conexões pequeno** (5) e `open-in-view` desligado, por causa do limite de conexões do banco.
 - **"Modo candidatura":** um agendamento do GitHub Actions que chama a API e o gateway a cada 10 minutos, **só quando a variável do repositório `MANTER_ACORDADO` vale `true`**.
   Fica desligado por padrão para não gastar as horas gratuitas à toa; liga-se nos dias de divulgar o projeto.
-- Um agendamento de 3 em 3 dias mantém o banco do Supabase acordado.
+- **Sem ping agendado para o banco:** o agendamento que chamava a API de 3 em 3 dias foi removido em dezembro de 2026, porque acordava o Render e gastava as horas gratuitas da conta. Se o Supabase pausar por falta de uso, basta restaurar o projeto no painel dele.
 
 ## O que não dá para resolver com código
 
