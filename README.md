@@ -12,7 +12,9 @@
 [![Segurança](https://github.com/MatheusFranciscoLS/plataforma-iot-industrial/actions/workflows/seguranca.yml/badge.svg)](https://github.com/MatheusFranciscoLS/plataforma-iot-industrial/actions/workflows/seguranca.yml)
 
 > 🟢 **Acesse o painel rodando na nuvem:** [Clique aqui para abrir o Dashboard](https://plataforma-iot-industrial.vercel.app)
-> *(Utilize as credenciais de teste disponíveis no final da página para entrar)*
+> Entre pelo botão de demonstração ou com usuário `demo` e senha `demo123`. A API roda em hospedagem gratuita: a primeira abertura pode levar cerca de um minuto.
+>
+> 🔎 **Para avaliar rápido:** [decisões de arquitetura (ADRs)](docs/adr/README.md) · [teste de carga](testes-de-carga/README.md) · [execuções do CI](https://github.com/MatheusFranciscoLS/plataforma-iot-industrial/actions)
 >
 > 📖 **Estudo de caso:** [como a plataforma foi pensada, o que deu errado e o que foi medido](https://matheusfranciscols.github.io/estudo-de-caso-plataforma-iot/) (também em [inglês](https://matheusfranciscols.github.io/estudo-de-caso-plataforma-iot/en/)).
 
@@ -228,6 +230,15 @@ cd painel-react && npm ci && npm run lint && npm test
 
 > Cada decisão grande tem uma página própria, com o que foi descartado e o que ficou de ruim: [docs/adr](docs/adr/README.md).
 
+- **Salvar primeiro, avisar depois:** com a fila fora do ar, a leitura continua salva.
+- **Três perfis (RBAC)** com a regra na API, não na tela.
+- **Migrações com Flyway**, conferidas contra um PostgreSQL de verdade no CI.
+- **Mensagem estragada não trava a fila**, e o gateway reconecta sozinho.
+- **Métricas e documentação** com Prometheus, Grafana e OpenAPI.
+
+<details>
+<summary><strong>Todas as decisões, em detalhe</strong></summary>
+
 - **Salvar primeiro, avisar depois.** A API grava a leitura no banco e só então publica na fila do RabbitMQ, com o erro da fila tratado à parte. O teste `seOBrokerFalharALeituraContinuaSalvaEARespostaEhOk` garante que, com a fila falhando, a leitura continua salva e a resposta é 200.
 - **Fila entre a API e o painel.** O gateway Node consome a fila `sensores.fila` e entrega cada leitura por WebSocket (evento `novoRegistro`); o histórico do gráfico vem da API REST.
 - **Um único segredo para o JWT nos dois serviços.** O Spring Boot emite o token e o Node valida a assinatura com a mesma chave, sem precisar chamar a API Java a cada conexão WebSocket.
@@ -251,6 +262,8 @@ cd painel-react && npm ci && npm run lint && npm test
 - **Mensagem estragada não trava a fila.** O gateway Node descarta (sem devolver à fila) a mensagem que não for um JSON com `idMaquina`, e reconecta no RabbitMQ sozinho, esperando 1 s, 2 s, 4 s... até 30 s.
 - **Testes sem serviços externos.** Os testes usam banco H2 em memória e um RabbitMQ simulado, então rodam em qualquer máquina e no CI sem Docker.
 
+</details>
+
 ## O que aprendi
 
 - **O único teste que existia estava quebrado.** O `contextLoads` falhava porque o arquivo de propriedades de teste não tinha a chave do JWT. Sem CI, nada avisava isso. Hoje o CI roda todos os testes a cada mudança.
@@ -265,30 +278,10 @@ cd painel-react && npm ci && npm run lint && npm test
 - O limite de tentativas do login, o estado "máquina estava acima do limite" (que evita alertas repetidos) e a cópia dos limites por máquina ficam na memória da API; com mais de uma instância, cada uma teria a sua. Hoje a API roda numa instância só.
 - Não existe "esqueci minha senha" por e-mail: quem perde a senha depende de um administrador para trocá-la. Trocar a senha não derruba tokens já emitidos (valem até vencer, no máximo 2 horas), porque o token é sem estado.
 - A API de demonstração fica na hospedagem gratuita: dorme sem visitas e leva cerca de um minuto para acordar (a tela de login já a acorda ao abrir). Os dados do demo vêm de um simulador, não de sensores reais.
-- Próximos passos possíveis: recuperação de senha por e-mail, aviso de alerta por e-mail, guardar o estado que hoje fica na memória (limites de tentativas, "estava acima do limite") num Redis para rodar mais de uma instância, e um teste de carga.
-
----
-
-# 📈 Tecnologias e Conceitos Aplicados
-
-- Arquitetura distribuída em serviços
-- Mensageria Assíncrona
-- Arquitetura Event-Driven
-- WebSockets
-- JWT Authentication e controle de acesso por perfil (RBAC)
-- Migrações de banco versionadas (Flyway)
-- Testes automatizados em vários níveis (unidade, integração, PostgreSQL real, navegador) e CI
-- Observabilidade (métricas Prometheus) e documentação de API (OpenAPI)
-- Acessibilidade e internacionalização (PT/EN) no front-end
-- Dockerização
-- Comunicação em Tempo Real
-- Producer / Consumer Pattern
-- APIs REST
-- Persistência Relacional
-- Containers Multi-serviço
+- Próximos passos possíveis: recuperação de senha por e-mail, aviso de alerta por e-mail e guardar o estado que hoje fica na memória (limites de tentativas, "estava acima do limite") num Redis para rodar mais de uma instância.
 
 ---
 
 # 👨‍💻 Autor
 
-Desenvolvido por Matheus Francisco.
+[Matheus Francisco](https://github.com/MatheusFranciscoLS) · [Portfólio](https://matheusfranciscols.github.io/) · [LinkedIn](https://www.linkedin.com/in/matheusfranciscols)
